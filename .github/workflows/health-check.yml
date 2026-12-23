@@ -1,0 +1,150 @@
+name: 项目健康检查
+
+on:
+  schedule:
+    - cron: "30 1 * * 1" # 每周一 09:30（北京时间）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: project-health-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 检查项目仓库健康状态
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = 'data/projects.json';
+            const data = JSON.parse(fs.readFileSync(path, 'utf8'));
+            const projects = Array.isArray(data) ? data : data.projects;
+
+            if (!Array.isArray(projects)) {
+              throw new Error('data/projects.json 中没有找到 projects 数组');
+            }
+
+            const { owner, repo } = context.repo;
+            const problems = [];
+            const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+            core.info(`读取到 ${projects.length} 个项目，开始检查。`);
+
+            for (const project of projects) {
+              const name = project.name || '未命名项目';
+              const raw = project.repo || project.repository || '';
+              let url;
+
+              try {
+                url = new URL(raw);
+              } catch {
+                problems.push({ name, repo: raw || '（缺少仓库地址）', reason: '仓库地址缺失或格式无效' });
+                continue;
+              }
+
+              if (url.hostname.toLowerCase() !== 'github.com') {
+                core.info(`跳过非 GitHub 仓库：${name} ${raw}`);
+                continue;
+              }
+
+              const parts = url.pathname.split('/').filter(Boolean);
+              if (parts.length < 2) {
+                problems.push({ name, repo: raw, reason: 'GitHub 仓库地址格式无效' });
+                continue;
+              }
+
+              const targetOwner = parts[0];
+              const targetRepo = parts[1].replace(/\.git$/i, '');
+
+              try {
+                const response = await fetch(
+                  `https://api.github.com/repos/${encodeURIComponent(targetOwner)}/${encodeURIComponent(targetRepo)}`,
+                  {
+                    headers: {
+                      'Accept': 'application/vnd.github+json',
+                      'X-GitHub-Api-Version': '2022-11-28',
+                      'User-Agent': 'awesome-rust-apps-cn-health-check'
+                    }
+                  }
+                );
+
+                if (response.status === 404) {
+                  problems.push({ name, repo: raw, reason: '仓库不存在、已删除或已转为私有' });
+                } else if (!response.ok) {
+                  core.warning(`${name} 检查暂时失败，HTTP ${response.status}`);
+                } else {
+                  const info = await response.json();
+                  if (info.archived) {
+                    problems.push({ name, repo: raw, reason: '仓库已归档（只读）' });
+                  } else {
+                    core.info(`正常：${name}`);
+                  }
+                }
+              } catch (error) {
+                core.warning(`${name} 网络检查失败：${error.message}`);
+              }
+
+              await sleep(250);
+            }
+
+            core.info(`检查完成：${projects.length} 个项目，发现 ${problems.length} 个需关注问题。`);
+
+            if (problems.length === 0) {
+              core.info('所有可检查的 GitHub 仓库均可访问，未发现归档仓库。');
+              return;
+            }
+
+            const labelName = '项目健康检查';
+            try {
+              await github.rest.issues.getLabel({ owner, repo, name: labelName });
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              await github.rest.issues.createLabel({
+                owner, repo, name: labelName, color: 'D93F0B',
+                description: '由每周项目健康检查发现，需要维护者复核'
+              });
+            }
+
+            const title = `项目健康检查：发现 ${problems.length} 个项目需要复核`;
+            const marker = '<!-- rust-apps-health-check -->';
+            const lines = problems.map(item =>
+              `- **${item.name}** — [仓库](${item.repo})：${item.reason}`
+            );
+            const body = [
+              marker,
+              '本 Issue 由每周自动健康检查生成。请人工打开上游仓库确认状态；网络波动、GitHub 限流或仓库迁移可能造成误报。',
+              '',
+              '## 需要复核的项目',
+              ...lines,
+              '',
+              '处理后请更新 `data/projects.json` 中的仓库地址或项目状态，并关闭本 Issue。'
+            ].join('\n');
+
+            const { data: openIssues } = await github.rest.issues.listForRepo({
+              owner, repo, state: 'open', labels: labelName, per_page: 100
+            });
+
+            const existing = openIssues.find(issue =>
+              !issue.pull_request && issue.body && issue.body.includes(marker)
+            );
+
+            if (existing) {
+              await github.rest.issues.update({
+                owner, repo, issue_number: existing.number, title, body
+              });
+              core.info(`已更新现有健康检查 Issue #${existing.number}`);
+            } else {
+              const created = await github.rest.issues.create({
+                owner, repo, title, body, labels: [labelName]
+              });
+              core.info(`已创建健康检查 Issue #${created.data.number}`);
+            }
