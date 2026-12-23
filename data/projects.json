@@ -1,0 +1,695 @@
+{
+  "schema_version": "1.0",
+  "last_reviewed": "2026-12-23",
+  "maintainer_note": "本版补充 ArtCraft 系列、SolidCraft、RustFS、rk8s、Embassy、uv、Polars。项目状态、许可证与平台支持会变化；发布前请打开上游仓库复核。Stars 不写死，避免过期。 本版新增 Plinth、RustPin，并增加独立开发者作品专题；RustPin 的许可证及细节仍需复核。",
+  "projects": [
+    {
+      "name": "Arke",
+      "repo": "https://github.com/Koimsurai/Arke",
+      "category": "desktop",
+      "sub_category": "文件管理",
+      "platforms": [
+        "Windows",
+        "Linux（预览版）"
+      ],
+      "description_zh": "基于 Rust 与 GPUI 的文件管理器，提供多标签、双面板、快速搜索和文件操作。",
+      "rust_role": "Rust 主体",
+      "license": "AGPL-3.0",
+      "status": "已核验",
+      "notes": "官方 README 明确说明 Windows 正式支持，Linux 为预览版；下载请只使用官方 Releases。"
+    },
+    {
+      "name": "Argus",
+      "repo": "https://github.com/Ray-lea/Argus",
+      "category": "system-tools",
+      "sub_category": "系统监控",
+      "platforms": [
+        "Windows"
+      ],
+      "description_zh": "基于 Rust 与 GPUI Kit 的 Windows 任务管理器，监控进程、资源与硬件信息。",
+      "rust_role": "Rust 主体",
+      "license": "AGPL-3.0-or-later",
+      "status": "已核验",
+      "notes": "Windows 原生应用；部分硬件传感器能力依赖可选驱动。"
+    },
+    {
+      "name": "RustyFiles",
+      "repo": "https://github.com/gelenmedya/rustyfiles",
+      "category": "desktop",
+      "sub_category": "文件管理",
+      "platforms": [
+        "Windows",
+        "macOS"
+      ],
+      "description_zh": "现代文件管理器，支持标签页、双面板、压缩包浏览和文件预览。",
+      "rust_role": "Rust 主体",
+      "license": "MIT",
+      "status": "已核验",
+      "notes": "项目 README 明确描述 Windows 与 macOS 支持；构建依赖请看上游说明。"
+    },
+    {
+      "name": "MangoDisk",
+      "repo": "https://github.com/harry0703/MangoDisk",
+      "category": "system-tools",
+      "sub_category": "磁盘分析",
+      "platforms": [
+        "macOS",
+        "Windows"
+      ],
+      "description_zh": "磁盘空间分析与清理工具，提供可视化存储地图、重复文件检测和应用卸载等能力。",
+      "rust_role": "Rust 主体（待复核细节）",
+      "license": "请以仓库 LICENSE 为准",
+      "status": "待复核",
+      "notes": "纳入候选；发布前复核当前许可证、版本与平台支持。"
+    },
+    {
+      "name": "Zed",
+      "repo": "https://github.com/zed-industries/zed",
+      "category": "developer-tools",
+      "sub_category": "代码编辑器",
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows（持续完善）"
+      ],
+      "description_zh": "高性能代码编辑器，支持协作与 AI 辅助开发，核心桌面应用使用 Rust/GPUI。",
+      "rust_role": "Rust 主体",
+      "license": "GPL-3.0（含例外/组件条款，详见上游）",
+      "status": "已核验",
+      "notes": "许可证结构较复杂，分发前应阅读上游 LICENSE。"
+    },
+    {
+      "name": "RustDesk",
+      "repo": "https://github.com/rustdesk/rustdesk",
+      "category": "networking",
+      "sub_category": "远程桌面",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux",
+        "Android",
+        "iOS"
+      ],
+      "description_zh": "开源远程桌面与设备控制软件，可自建中继服务。",
+      "rust_role": "Rust 核心 + Flutter 等组件（混合实现）",
+      "license": "AGPL-3.0",
+      "status": "已核验",
+      "notes": "远程桌面软件；核心服务端/底层组件大量使用 Rust，客户端界面涉及 Flutter 等技术，不应标注为纯 Rust。"
+    },
+    {
+      "name": "Spacedrive",
+      "repo": "https://github.com/spacedriveapp/spacedrive",
+      "category": "desktop",
+      "sub_category": "文件管理",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "description_zh": "跨设备文件管理应用，使用虚拟分布式文件系统索引和管理不同位置的文件。",
+      "rust_role": "Rust 核心/多语言界面",
+      "license": "AGPL-3.0",
+      "status": "待复核",
+      "notes": "项目开发状态和各平台发布成熟度请查看 Releases。"
+    },
+    {
+      "name": "WezTerm",
+      "repo": "https://github.com/wez/wezterm",
+      "category": "terminal-cli",
+      "sub_category": "终端模拟器",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "description_zh": "GPU 加速的跨平台终端模拟器，支持标签页、分屏和 Lua 配置。",
+      "rust_role": "Rust 主体",
+      "license": "MIT",
+      "status": "已核验",
+      "notes": "支持 Lua 配置与多平台。"
+    },
+    {
+      "name": "Nushell",
+      "repo": "https://github.com/nushell/nushell",
+      "category": "terminal-cli",
+      "sub_category": "Shell",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "description_zh": "结构化数据 Shell，可将命令输出作为表格和结构化数据处理。",
+      "rust_role": "Rust 主体",
+      "license": "MIT",
+      "status": "已核验",
+      "notes": "适合希望以结构化方式处理命令行数据的用户。"
+    },
+    {
+      "name": "Lapce",
+      "repo": "https://github.com/lapce/lapce",
+      "category": "developer-tools",
+      "sub_category": "代码编辑器",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "description_zh": "使用 Rust 构建的代码编辑器，强调响应速度与原生体验。",
+      "rust_role": "Rust 主体",
+      "license": "Apache-2.0",
+      "status": "待复核",
+      "notes": "核对最新版本及维护活跃度后再标记为重点推荐。"
+    },
+    {
+      "name": "Helix",
+      "repo": "https://github.com/helix-editor/helix",
+      "category": "developer-tools",
+      "sub_category": "终端编辑器",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "description_zh": "面向终端的模态文本编辑器，内置语法高亮、LSP 与多光标编辑。",
+      "rust_role": "Rust 主体",
+      "license": "MPL-2.0",
+      "status": "已核验",
+      "notes": "更适合熟悉键盘操作和终端环境的用户。"
+    },
+    {
+      "name": "Oculante",
+      "repo": "https://github.com/woelper/oculante",
+      "category": "multimedia",
+      "sub_category": "图片查看",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "description_zh": "轻量级跨平台图片查看器。",
+      "rust_role": "Rust 主体",
+      "license": "MIT",
+      "status": "待复核",
+      "notes": "版本活跃度、格式支持与打包状态需复核。"
+    },
+    {
+      "name": "Atuin",
+      "repo": "https://github.com/atuinsh/atuin",
+      "category": "terminal-cli",
+      "sub_category": "Shell 历史管理",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "description_zh": "增强 Shell 历史记录搜索与同步体验，支持模糊搜索和可选同步服务。",
+      "rust_role": "Rust 主体",
+      "license": "MIT",
+      "status": "已核验",
+      "notes": "同步功能涉及账户/服务，注意阅读隐私与同步配置。"
+    },
+    {
+      "name": "bat",
+      "repo": "https://github.com/sharkdp/bat",
+      "category": "terminal-cli",
+      "sub_category": "文件查看",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "description_zh": "带语法高亮和 Git 集成的 cat 替代工具。",
+      "rust_role": "Rust 主体",
+      "license": "Apache-2.0 / MIT",
+      "status": "已核验",
+      "notes": "命令行工具。"
+    },
+    {
+      "name": "fd",
+      "repo": "https://github.com/sharkdp/fd",
+      "category": "terminal-cli",
+      "sub_category": "文件搜索",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "description_zh": "快速、易用的 find 替代工具。",
+      "rust_role": "Rust 主体",
+      "license": "Apache-2.0 / MIT",
+      "status": "已核验",
+      "notes": "命令行工具。"
+    },
+    {
+      "name": "ripgrep",
+      "repo": "https://github.com/BurntSushi/ripgrep",
+      "category": "terminal-cli",
+      "sub_category": "文本搜索",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "description_zh": "面向代码和文本的高速递归搜索工具，常用命令为 rg。",
+      "rust_role": "Rust 主体",
+      "license": "Unlicense / MIT",
+      "status": "已核验",
+      "notes": "命令行工具。"
+    },
+    {
+      "name": "dust",
+      "repo": "https://github.com/bootandy/dust",
+      "category": "terminal-cli",
+      "sub_category": "磁盘分析",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "description_zh": "以直观方式展示目录磁盘占用的 du 替代工具。",
+      "rust_role": "Rust 主体",
+      "license": "Apache-2.0 / MIT",
+      "status": "已核验",
+      "notes": "命令行工具。"
+    },
+    {
+      "name": "bottom",
+      "repo": "https://github.com/ClementTsang/bottom",
+      "category": "system-tools",
+      "sub_category": "系统监控",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "description_zh": "终端系统资源监控工具，可查看 CPU、内存、进程和网络等信息。",
+      "rust_role": "Rust 主体",
+      "license": "MIT",
+      "status": "已核验",
+      "notes": "命令行/TUI 工具。"
+    },
+    {
+      "name": "eza",
+      "repo": "https://github.com/eza-community/eza",
+      "category": "terminal-cli",
+      "sub_category": "文件列表",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "description_zh": "现代化 ls 替代工具，支持颜色、图标、Git 状态和树形视图。",
+      "rust_role": "Rust 主体",
+      "license": "MIT",
+      "status": "已核验",
+      "notes": "命令行工具。"
+    },
+    {
+      "name": "Yazi",
+      "repo": "https://github.com/sxyazi/yazi",
+      "category": "terminal-cli",
+      "sub_category": "文件管理",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "description_zh": "基于异步 I/O 的终端文件管理器，支持预览与插件。",
+      "rust_role": "Rust 主体",
+      "license": "MIT",
+      "status": "已核验",
+      "notes": "命令行/TUI 工具。"
+    },
+    {
+      "name": "Czkawka",
+      "repo": "https://github.com/qarmin/czkawka",
+      "category": "system-tools",
+      "sub_category": "重复文件清理",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "description_zh": "查找重复文件、相似图片、空目录等冗余内容的工具，提供 GUI 与 CLI。",
+      "rust_role": "Rust 主体",
+      "license": "MIT",
+      "status": "已核验",
+      "notes": "删除前务必人工确认扫描结果。"
+    },
+    {
+      "name": "Alacritty",
+      "repo": "https://github.com/alacritty/alacritty",
+      "category": "terminal-cli",
+      "sub_category": "终端模拟器",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "description_zh": "注重简洁与性能的 GPU 加速终端模拟器。",
+      "rust_role": "Rust 主体",
+      "license": "Apache-2.0",
+      "status": "已核验",
+      "notes": "配置文件驱动，适合键盘与终端用户。"
+    },
+    {
+      "name": "Tauri",
+      "repo": "https://github.com/tauri-apps/tauri",
+      "category": "developer-tools",
+      "sub_category": "应用开发框架",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "description_zh": "使用系统 WebView 构建轻量跨平台桌面应用的应用框架，Rust 负责后端与系统能力。",
+      "rust_role": "Rust 核心/前端可用 Web 技术",
+      "license": "Apache-2.0 / MIT",
+      "status": "已核验",
+      "notes": "这是开发框架而非普通终端用户应用，单独归类。"
+    },
+    {
+      "name": "Dioxus",
+      "repo": "https://github.com/DioxusLabs/dioxus",
+      "category": "developer-tools",
+      "sub_category": "应用开发框架",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux",
+        "Web",
+        "移动端（依版本）"
+      ],
+      "description_zh": "使用 Rust 构建跨平台用户界面的框架。",
+      "rust_role": "Rust 主体",
+      "license": "MIT",
+      "status": "已核验",
+      "notes": "这是开发框架而非普通终端用户应用，平台能力以官方文档为准。"
+    },
+    {
+      "name": "Meilisearch",
+      "repo": "https://github.com/meilisearch/meilisearch",
+      "category": "developer-tools",
+      "sub_category": "搜索引擎",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux",
+        "Docker"
+      ],
+      "description_zh": "开源搜索引擎，提供即时搜索、容错和相关性排序能力。",
+      "rust_role": "Rust 主体",
+      "license": "MIT",
+      "status": "已核验",
+      "notes": "服务端软件，非桌面应用。"
+    },
+    {
+      "name": "Vector",
+      "repo": "https://github.com/vectordotdev/vector",
+      "category": "developer-tools",
+      "sub_category": "可观测性/数据管道",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "description_zh": "高性能可观测性数据管道，用于采集、转换和路由日志、指标与追踪数据。",
+      "rust_role": "Rust 主体",
+      "license": "MPL-2.0",
+      "status": "已核验",
+      "notes": "偏基础设施与运维场景。"
+    },
+    {
+      "name": "OxiCloud",
+      "repo": "https://github.com/DioCrafts/OxiCloud",
+      "category": "networking",
+      "sub_category": "个人云存储",
+      "platforms": [
+        "Linux（服务端）"
+      ],
+      "description_zh": "以 Rust 构建的自托管云存储项目候选。",
+      "rust_role": "Rust 主体（待复核）",
+      "license": "请以仓库 LICENSE 为准",
+      "status": "待复核",
+      "notes": "收录前复核项目成熟度、安全性、许可和维护情况。"
+    },
+    {
+      "name": "OpenCode",
+      "repo": "https://github.com/anomalyco/opencode",
+      "category": "ai-tools",
+      "sub_category": "AI 编程助手",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "description_zh": "开源 AI 编程 Agent，提供终端与桌面等使用方式。",
+      "rust_role": "非纯 Rust（主要实现并非 Rust）",
+      "license": "MIT",
+      "status": "不纳入 Rust 主列表",
+      "notes": "作为边界案例保留在候选数据中：不符合 Rust 主体标准，不应出现在正式精选列表。"
+    },
+    {
+      "name": "Magnitude",
+      "repo": "https://github.com/magnitudedev/magnitude",
+      "category": "ai-tools",
+      "sub_category": "本地模型推理",
+      "platforms": [
+        "macOS",
+        "Windows",
+        "Linux（以项目发布为准）"
+      ],
+      "description_zh": "将模型计算分布到 GPU、内存和 SSD 的本地推理引擎项目。",
+      "rust_role": "Rust 主体（待复核）",
+      "license": "Apache-2.0（待核对当前仓库）",
+      "status": "待复核",
+      "notes": "正式收录前检查当前仓库、许可、平台发布与维护状态。"
+    },
+    {
+      "name": "PhotoCraft",
+      "repo": "https://github.com/storytold/photocraft",
+      "category": "multimedia",
+      "sub_category": "图像编辑",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux",
+        "WebAssembly（以官方发布为准）"
+      ],
+      "description_zh": "ArtCraft 团队推出的纯 Rust 图像编辑器，支持图层、蒙版、调整图层、文字与 PSD 工作流。",
+      "rust_role": "Rust 主体",
+      "license": "MIT OR Apache-2.0",
+      "status": "已核验",
+      "notes": "官方 README 称其为 clean-room、pure Rust 项目；品牌标识及第三方素材可能有单独条款，使用前阅读 NOTICE/ATTRIBUTION。"
+    },
+    {
+      "name": "WordCraft",
+      "repo": "https://github.com/storytold/wordcraft",
+      "category": "productivity",
+      "sub_category": "文字处理",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux（以官方发布为准）"
+      ],
+      "description_zh": "ArtCraft 团队开发的纯 Rust 文字处理应用，定位为现代文档编辑器。",
+      "rust_role": "Rust 主体",
+      "license": "MIT OR Apache-2.0",
+      "status": "已核验",
+      "notes": "官方项目说明其为独立开源文字处理应用；字体、词典等资源可能有各自许可。"
+    },
+    {
+      "name": "FilmCraft",
+      "repo": "https://github.com/storytold/filmcraft",
+      "category": "multimedia",
+      "sub_category": "视频编辑",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux（以官方发布为准）"
+      ],
+      "description_zh": "ArtCraft 系列中的非线性视频编辑器，覆盖剪辑、色彩和音频工作流。",
+      "rust_role": "Rust 主体",
+      "license": "以仓库 LICENSE 为准",
+      "status": "待复核",
+      "notes": "收录前核对当前仓库许可证、正式版本和平台支持。"
+    },
+    {
+      "name": "LightCraft",
+      "repo": "https://github.com/storytold/lightcraft",
+      "category": "multimedia",
+      "sub_category": "照片管理与 RAW 处理",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux（以官方发布为准）"
+      ],
+      "description_zh": "ArtCraft 系列的非破坏性照片管理与 RAW 开发工具。",
+      "rust_role": "Rust 主体",
+      "license": "以仓库 LICENSE 为准",
+      "status": "待复核",
+      "notes": "收录前核对当前仓库许可证、正式版本和平台支持。"
+    },
+    {
+      "name": "VectorCraft",
+      "repo": "https://github.com/storytold/vectorcraft",
+      "category": "multimedia",
+      "sub_category": "矢量绘图",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux（以官方发布为准）"
+      ],
+      "description_zh": "ArtCraft 系列的矢量插画与图形创作工具。",
+      "rust_role": "Rust 主体",
+      "license": "以仓库 LICENSE 为准",
+      "status": "待复核",
+      "notes": "收录前核对当前仓库许可证、正式版本和平台支持。"
+    },
+    {
+      "name": "PdfCraft",
+      "repo": "https://github.com/storytold/pdfcraft",
+      "category": "productivity",
+      "sub_category": "PDF 工具",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux（以官方发布为准）"
+      ],
+      "description_zh": "ArtCraft 系列的 PDF 阅读、整理与文档保护工具。",
+      "rust_role": "Rust 主体",
+      "license": "以仓库 LICENSE 为准",
+      "status": "待复核",
+      "notes": "收录前核对当前仓库许可证、正式版本和平台支持。"
+    },
+    {
+      "name": "SolidCraft",
+      "repo": "https://github.com/tangency-labs/solidcraft",
+      "category": "specialized",
+      "sub_category": "参数化 3D CAD",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux",
+        "Web"
+      ],
+      "description_zh": "纯 Rust 参数化 3D CAD 应用，支持草图、约束、特征建模，并提供 CLI 与 MCP 自动化入口。",
+      "rust_role": "Rust 主体",
+      "license": "MIT OR Apache-2.0",
+      "status": "已核验",
+      "notes": "项目自述仍处于早期阶段；功能范围持续变化，MCP 可供 AI Agent 调用建模命令。"
+    },
+    {
+      "name": "RustFS",
+      "repo": "https://github.com/rustfs/rustfs",
+      "category": "infrastructure",
+      "sub_category": "分布式对象存储",
+      "platforms": [
+        "Linux",
+        "Docker（服务端）"
+      ],
+      "description_zh": "使用 Rust 构建的高性能分布式对象存储系统，提供 S3 API 兼容能力，面向数据湖、AI 和大数据场景。",
+      "rust_role": "Rust 主体",
+      "license": "Apache-2.0",
+      "status": "已核验",
+      "notes": "基础设施/服务端项目；S3 兼容性应以官方兼容性文档和测试范围为准。"
+    },
+    {
+      "name": "rk8s",
+      "repo": "https://github.com/rk8s-dev/rk8s",
+      "category": "infrastructure",
+      "sub_category": "容器编排",
+      "platforms": [
+        "Linux（主要目标环境）"
+      ],
+      "description_zh": "使用 Rust 构建的轻量级 Kubernetes 兼容容器编排系统，支持容器、Pod 和 Compose 风格工作负载。",
+      "rust_role": "Rust 主体",
+      "license": "Apache-2.0（仓库另含其他许可组件）",
+      "status": "实验性",
+      "notes": "上游明确标注 WIP，不建议用于生产环境；适合作为前沿技术观察项目。"
+    },
+    {
+      "name": "Embassy",
+      "repo": "https://github.com/embassy-rs/embassy",
+      "category": "embedded",
+      "sub_category": "嵌入式异步框架",
+      "platforms": [
+        "支持的嵌入式 MCU/开发板，详见官方文档"
+      ],
+      "description_zh": "面向嵌入式 Rust 的异步框架与 HAL/驱动生态，利用 async/await 和编译期状态机实现协作式任务调度。",
+      "rust_role": "Rust 主体",
+      "license": "MIT OR Apache-2.0（部分组件可能有其他许可）",
+      "status": "已核验",
+      "notes": "属于开发框架而非普通桌面软件；是否支持具体芯片需查官方设备支持列表。"
+    },
+    {
+      "name": "uv",
+      "repo": "https://github.com/astral-sh/uv",
+      "category": "developer-tools",
+      "sub_category": "Python 包与项目管理",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "description_zh": "使用 Rust 编写的高速 Python 包和项目管理器，可管理依赖、虚拟环境、Python 版本与工具。",
+      "rust_role": "Rust 主体",
+      "license": "MIT OR Apache-2.0",
+      "status": "已核验",
+      "notes": "面向 Python 开发者的工具；无需先安装 Rust 即可通过官方安装方式使用。"
+    },
+    {
+      "name": "Polars",
+      "repo": "https://github.com/pola-rs/polars",
+      "category": "data-tools",
+      "sub_category": "DataFrame / 数据分析引擎",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux",
+        "Python/R/Node.js 等绑定"
+      ],
+      "description_zh": "以 Rust 实现的高性能 DataFrame 与查询引擎，支持多线程、向量化执行、流式处理和 Apache Arrow。",
+      "rust_role": "Rust 核心 + 多语言绑定",
+      "license": "MIT",
+      "status": "已核验",
+      "notes": "更准确地说是数据分析引擎/开发者数据工具，不是普通用户桌面应用。"
+    },
+    {
+      "name": "Plinth",
+      "repo": "https://github.com/DEEIX-AI/plinth",
+      "category": "productivity",
+      "sub_category": "Markdown 编辑器",
+      "platforms": [
+        "macOS",
+        "Windows",
+        "Linux（以官方发布为准）"
+      ],
+      "description_zh": "本地优先的 Markdown 编辑器，提供可视化编辑与 Markdown 源码编辑体验，文档以普通 Markdown 文件保存。",
+      "rust_role": "Rust 主体",
+      "license": "GPL-3.0-or-later",
+      "status": "已核验",
+      "notes": "独立开发者作品；平台与最新功能请以官方仓库及 Releases 为准。",
+      "tags": [
+        "独立开发者作品"
+      ]
+    },
+    {
+      "name": "RustPin",
+      "repo": "https://github.com/just4pepsi/RustPin",
+      "category": "system-tools",
+      "sub_category": "截图与桌面贴图",
+      "platforms": [
+        "Windows"
+      ],
+      "description_zh": "Windows 桌面截图与贴图工具，围绕截图、标注及将内容固定在桌面等场景提供功能。",
+      "rust_role": "Rust 主体（细节待复核）",
+      "license": "请以仓库 LICENSE 为准",
+      "status": "待复核",
+      "notes": "独立开发者作品；具体功能、许可证与发布状态请以官方仓库为准。",
+      "tags": [
+        "独立开发者作品"
+      ]
+    }
+  ]
+}
