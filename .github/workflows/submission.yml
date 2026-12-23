@@ -1,14 +1,115 @@
+name: 社区项目推荐自动初检
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: 要手动检查的 Issue 编号
+        required: true
+        type: number
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: project-submission-${{ github.event.issue.number || inputs.issue_number }}
+  cancel-in-progress: true
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检查推荐信息并进入待审核队列
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const issueNumber = context.payload.issue?.number || Number(context.payload.inputs?.issue_number || 0);
+
+            if (!issueNumber) {
+              core.setFailed('没有取得 Issue 编号。请通过 Issue 事件触发，或手动运行并填写 issue_number。');
+              return;
+            }
+
+            const { data: issue } = await github.rest.issues.get({ owner, repo, issue_number: issueNumber });
+            if (issue.pull_request) {
+              core.setFailed('指定编号是 Pull Request，不是 Issue。');
+              return;
+            }
+
+            const body = (issue.body || '').replace(/\r\n/g, '\n');
+            core.info(`开始检查 Issue #${issueNumber}：${issue.title}`);
+
+            function field(label) {
+              const lines = body.split('\n');
+              const heading = `### ${label}`;
+              const start = lines.findIndex(line => line.trim() === heading);
+              if (start === -1) return '';
+              const values = [];
+              for (let i = start + 1; i < lines.length; i++) {
+                if (/^###\s+/.test(lines[i].trim())) break;
+                values.push(lines[i]);
+              }
+              return values.join('\n').trim().replace(/^_No response_$/i, '').trim();
+            }
+
+            function normalizeRepoUrl(raw) {
+              const match = raw.match(/https?:\/\/[^\s)]+/i);
+              if (!match) return null;
+              try {
+                const url = new URL(match[0].replace(/[.,;]+$/, ''));
+                if (!['github.com', 'www.github.com'].includes(url.hostname.toLowerCase())) return null;
+                const parts = url.pathname.split('/').filter(Boolean);
+                if (parts.length < 2) return null;
+                return `https://github.com/${parts[0]}/${parts[1].replace(/\.git$/i, '')}`.toLowerCase();
+              } catch {
+                return null;
+              }
+            }
+
+            async function ensureLabel(name, color, description) {
+              try {
+                await github.rest.issues.getLabel({ owner, repo, name });
+              } catch (error) {
+                if (error.status !== 404) throw error;
+                await github.rest.issues.createLabel({ owner, repo, name, color, description });
+              }
+            }
+
+            const requiredFields = {
+              '项目名称': field('项目名称'),
+              'GitHub 仓库地址': field('GitHub 仓库地址'),
+              '推荐分类': field('推荐分类'),
+              '一句话介绍': field('一句话介绍'),
+              '为什么推荐它？': field('为什么推荐它？'),
+              'Rust 在项目中的作用': field('Rust 在项目中的作用')
+            };
+
+            for (const [name, value] of Object.entries(requiredFields)) {
+              core.info(`${name}：${value ? '已填写' : '缺失'}`);
+            }
+
+            const problems = Object.entries(requiredFields)
+              .filter(([, value]) => !value)
+              .map(([name]) => `${name}未填写`);
+            const repoUrl = normalizeRepoUrl(requiredFields['GitHub 仓库地址']);
+            if (requiredFields['GitHub 仓库地址'] && !repoUrl) {
+              problems.push('GitHub 仓库地址格式不正确，请使用 https://github.com/owner/repo');
+            }
+
+            let repositoryExists = false;
+            if (repoUrl) {
               const [repoOwner, repoName] = repoUrl.replace('https://github.com/', '').split('/');
               try {
                 await github.rest.repos.get({ owner: repoOwner, repo: repoName });
                 repositoryExists = true;
                 core.info(`仓库可访问：${repoUrl}`);
               } catch (error) {
-                if (error.status === 404) {
-                  problems.push('未能访问该 GitHub 仓库，请确认地址正确且仓库为公开状态');
-                } else {
-                  core.warning(`仓库可访问性检查暂时失败：${error.message}`);
-                }
+                if (error.status === 404) problems.push('GitHub 仓库不存在或不是公开仓库');
+                else core.warning(`仓库可访问性检查暂时失败：${error.message}`);
               }
             }
 
@@ -16,86 +117,54 @@
             await ensureLabel('信息待补充', 'D93F0B', '推荐信息不完整或基础检查未通过');
             await ensureLabel('疑似重复', 'FBCA04', '该项目可能已被其他 Issue 推荐');
 
-            // 检查其他未关闭的推荐 Issue 是否提交了相同仓库。
-            let duplicateIssue = null;
+            let duplicate = null;
             if (repoUrl) {
               const openIssues = await github.paginate(github.rest.issues.listForRepo, {
                 owner, repo, state: 'open', per_page: 100
               });
-              duplicateIssue = openIssues.find(item =>
-                item.number !== issue_number &&
-                !item.pull_request &&
-                normalizeRepoUrl(item.body || '') === repoUrl
-              ) || null;
+              duplicate = openIssues.find(item => item.number !== issueNumber && !item.pull_request && normalizeRepoUrl(item.body || '') === repoUrl) || null;
             }
 
-            // 清除本工作流上一次的分流标签，避免编辑后状态残留。
-            for (const name of ['待人工审核', '信息待补充', '疑似重复']) {
+            for (const label of ['待人工审核', '信息待补充', '疑似重复']) {
               try {
-                await github.rest.issues.removeLabel({ owner, repo, issue_number, name });
+                await github.rest.issues.removeLabel({ owner, repo, issue_number: issueNumber, name: label });
               } catch (error) {
                 if (error.status !== 404) throw error;
               }
             }
 
-            let status;
             let labels;
-            let comment;
-
-            if (problems.length > 0) {
-              status = '信息待补充';
+            let status;
+            let message;
+            if (problems.length) {
               labels = ['信息待补充'];
-              comment = [
-                '感谢推荐！自动初检发现以下信息需要补充或确认：',
-                ...problems.map(problem => `- ${problem}`),
-                '',
-                '请直接编辑本 Issue 补充信息，系统会在编辑后重新检查。',
-                '',
-                '_自动初检仅用于整理队列，不代表项目已通过最终收录审核。_'
-              ].join('\n');
-            } else if (duplicateIssue) {
-              status = '疑似重复';
+              status = '信息待补充';
+              message = `自动初检发现以下信息需要补充：\n${problems.map(item => `- ${item}`).join('\n')}\n\n请编辑本 Issue 补充信息，系统会重新检查。`;
+            } else if (duplicate) {
               labels = ['疑似重复', '待人工审核'];
-              comment = `感谢推荐！发现可能重复的项目：[Issue #${duplicateIssue.number}](${duplicateIssue.html_url})。已保留本次提交并标记为疑似重复，请维护者人工判断是否合并或关闭。\n\n_自动查重可能存在误报或漏报。_`;
+              status = '疑似重复';
+              message = `发现可能重复的推荐：[Issue #${duplicate.number}](${duplicate.html_url})。已保留本次提交，请维护者人工判断。`;
             } else {
-              status = '待人工审核';
               labels = ['待人工审核'];
-              comment = [
-                '感谢推荐！**自动初检通过，已进入待人工审核队列。**',
-                '',
-                '- 必填信息：已填写',
-                `- GitHub 仓库：${repositoryExists ? '可访问' : '格式有效（访问状态未能确认）'}`,
-                '- 重复检查：未发现相同的未关闭推荐',
-                '',
-                '维护者接下来会核验项目质量、Rust 实际占比、许可证、平台支持和维护活跃度。',
-                '',
-                '_自动初检通过不等于正式收录。_'
-              ].join('\n');
+              status = '待人工审核';
+              message = `自动初检通过，已进入待人工审核队列。\n\n- 必填信息：已填写\n- GitHub 仓库：${repositoryExists ? '可访问' : '访问状态未能确认'}\n- 重复检查：未发现相同的未关闭推荐\n\n维护者仍需核验项目质量、Rust 实际占比、许可证、平台支持和维护活跃度。自动初检通过不等于正式收录。`;
             }
 
-            await github.rest.issues.addLabels({ owner, repo, issue_number, labels });
-            core.info(`已添加分流标签：${labels.join(', ')}`);
+            await github.rest.issues.addLabels({ owner, repo, issue_number: issueNumber, labels });
+            core.info(`已添加标签：${labels.join(', ')}`);
 
-            // 使用固定标记更新同一条机器人评论，避免每次编辑都刷屏。
             const marker = '<!-- submission-triage-bot -->';
             const comments = await github.paginate(github.rest.issues.listComments, {
-              owner, repo, issue_number, per_page: 100
+              owner, repo, issue_number: issueNumber, per_page: 100
             });
-            const previous = comments.find(item =>
-              item.user?.type === 'Bot' && (item.body || '').includes(marker)
-            );
-            const commentBody = `${marker}\n${comment}`;
-
-            if (previous) {
-              await github.rest.issues.updateComment({
-                owner, repo, comment_id: previous.id, body: commentBody
-              });
-              core.info('已更新此前的自动初检评论');
+            const existing = comments.find(item => item.user?.type === 'Bot' && (item.body || '').includes(marker));
+            const commentBody = `${marker}\n${message}`;
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body: commentBody });
+              core.info('已更新自动初检评论');
             } else {
-              await github.rest.issues.createComment({
-                owner, repo, issue_number, body: commentBody
-              });
+              await github.rest.issues.createComment({ owner, repo, issue_number: issueNumber, body: commentBody });
               core.info('已发布自动初检评论');
             }
 
-            core.info(`初检结束，当前队列：${status}`);
+            core.info(`检查完成，状态：${status}`);
