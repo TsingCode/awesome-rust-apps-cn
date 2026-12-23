@@ -94,3 +94,35 @@ jobs:
 
             let repositoryExists = false;
             if (repoUrl) {
+              const [repoOwner, repoName] = repoUrl.replace('https://github.com/', '').split('/');
+              try {
+                await github.rest.repos.get({ owner: repoOwner, repo: repoName });
+                repositoryExists = true;
+                core.info(`仓库可访问：${repoUrl}`);
+              } catch (error) {
+                if (error.status === 404) {
+                  problems.push('未能访问该 GitHub 仓库，请确认地址正确且仓库为公开状态');
+                } else {
+                  core.warning(`仓库可访问性检查暂时失败：${error.message}`);
+                }
+              }
+            }
+
+            await ensureLabel('待人工审核', '1D76DB', '基础检查通过，等待维护者审核');
+            await ensureLabel('信息待补充', 'D93F0B', '推荐信息不完整或基础检查未通过');
+            await ensureLabel('疑似重复', 'FBCA04', '该项目可能已被其他 Issue 推荐');
+
+            // 检查其他未关闭的推荐 Issue 是否提交了相同仓库。
+            let duplicateIssue = null;
+            if (repoUrl) {
+              const openIssues = await github.paginate(github.rest.issues.listForRepo, {
+                owner, repo, state: 'open', per_page: 100
+              });
+              duplicateIssue = openIssues.find(item =>
+                item.number !== issue_number &&
+                !item.pull_request &&
+                normalizeRepoUrl(item.body || '') === repoUrl
+              ) || null;
+            }
+
+            // 清除本工作流上一次的分流标签，避免编辑后状态残留。
