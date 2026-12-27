@@ -690,6 +690,20 @@
       "tags": [
         "独立开发者作品"
       ]
+    },
+    {
+      "name": "RATHOLE",
+      "repo": "https://github.com/rathole-org/rathole",
+      "category": "networking",
+      "sub_category": "待分类",
+      "platforms": [
+        "待核验"
+      ],
+      "description_zh": "超轻量级的内网穿透工具！如果你用过 frp或者 ngrok，那 rathole 就是它们的平替，而且是性能加强版的那种！",
+      "rust_role": "Rust 主体（待复核）",
+      "license": "待核验",
+      "status": "待复核",
+      "notes": "由社区推荐 Issue #1 提交。 推荐理由：1⃣ 性能炸裂级\n\t\n用 Rust 写的，吞吐量比 frp 高出好几倍！处理大量连接时特别稳定，再也不用担心卡顿，实测带宽和延迟都表现优秀 。\n\t\n2⃣ 资源消耗超低\n\t\n内存占用非常小！编译后的二进制文件最小只有 500KB 左右，连路由器这种嵌入式设备都能跑，简直是小内存设备的福音 。 自动收录初稿：平台、许可证、子分类及 Rust 实际占比尚待维护者复核。"
     }
   ]
 }
