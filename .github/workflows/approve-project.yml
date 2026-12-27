@@ -1,0 +1,254 @@
+name: Approve project submission
+
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: "已审核通过的项目推荐 Issue 编号"
+        required: true
+        type: number
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: approve-project-${{ github.event.issue.number || inputs.issue_number }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Convert approved Issue into project data
+        id: prepare
+        uses: actions/github-script@v7
+        env:
+          MANUAL_ISSUE_NUMBER: ${{ inputs.issue_number }}
+        with:
+          script: |
+            const fs = require('fs');
+            const path = 'data/projects.json';
+            const issueNumber = context.eventName === 'workflow_dispatch'
+              ? Number(process.env.MANUAL_ISSUE_NUMBER)
+              : context.payload.issue?.number;
+
+            if (!issueNumber || !Number.isInteger(issueNumber)) {
+              core.setFailed('无法确定有效的 Issue 编号。');
+              return;
+            }
+
+            const { data: issue } = await github.rest.issues.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issueNumber
+            });
+
+            if (issue.pull_request) {
+              core.setFailed('目标是 Pull Request，不是项目推荐 Issue。');
+              return;
+            }
+
+            const hasApprovalLabel = issue.labels.some(
+              label => (typeof label === 'string' ? label : label.name) === '审核通过'
+            );
+            if (!hasApprovalLabel) {
+              core.setFailed('该 Issue 尚未添加“审核通过”标签，已停止处理。');
+              return;
+            }
+
+            // GitHub Issue Form 会将字段渲染为 ### 标题 + 内容。
+            const fields = {};
+            const lines = (issue.body || '').replace(/\r/g, '').split('\n');
+            let current = null;
+            for (const line of lines) {
+              const heading = line.match(/^###\s+(.+?)\s*$/);
+              if (heading) {
+                current = heading[1].trim();
+                fields[current] = [];
+              } else if (current) {
+                fields[current].push(line);
+              }
+            }
+            for (const key of Object.keys(fields)) {
+              fields[key] = fields[key].join('\n').trim();
+              if (fields[key] === '_No response_') fields[key] = '';
+            }
+
+            const required = [
+              '项目名称',
+              'GitHub 仓库地址',
+              '推荐分类',
+              '一句话介绍',
+              '为什么推荐它？',
+              'Rust 在项目中的作用'
+            ];
+            const missing = required.filter(key => !fields[key]);
+            if (missing.length) {
+              core.setFailed(`Issue 缺少必填字段：${missing.join('、')}`);
+              return;
+            }
+
+            const name = fields['项目名称'];
+            const rawRepo = fields['GitHub 仓库地址'].trim();
+            const match = rawRepo.match(/^https?:\/\/github\.com\/([^/]+)\/([^/#?]+)\/?$/i);
+            if (!match) {
+              core.setFailed('GitHub 仓库地址格式不正确，应为 https://github.com/owner/repository。');
+              return;
+            }
+
+            const owner = match[1];
+            const repo = match[2].replace(/\.git$/i, '');
+            const repoUrl = `https://github.com/${owner}/${repo}`;
+
+            try {
+              await github.rest.repos.get({ owner, repo });
+            } catch (error) {
+              core.setFailed(`无法访问提交的 GitHub 仓库（${repoUrl}），请先核实地址和权限。`);
+              return;
+            }
+
+            const categoryMap = {
+              '桌面应用': 'desktop',
+              '系统工具': 'system-tools',
+              '开发者工具': 'developer-tools',
+              'AI 工具': 'ai-tools',
+              '网络与通信': 'networking',
+              '多媒体与创作': 'multimedia',
+              '效率工具': 'productivity',
+              '终端与 CLI': 'terminal-cli',
+              '基础设施': 'infrastructure',
+              '嵌入式': 'embedded',
+              '数据工具': 'data-tools',
+              '专业应用 / 工程工具': 'specialized',
+              '其他': 'other'
+            };
+            const category = categoryMap[fields['推荐分类']];
+            if (!category) {
+              core.setFailed(`未识别的推荐分类：${fields['推荐分类']}。请检查 Issue 模板与分类映射。`);
+              return;
+            }
+
+            const rustRoleMap = {
+              'Rust 是主要实现语言（纯 Rust 或绝大部分为 Rust）': 'Rust 主体（待复核）',
+              'Rust 承担核心功能 / 核心组件，另有其他语言或框架': 'Rust 核心 + 其他组件（混合实现）',
+              '多语言混合实现，Rust 是其中一部分': '多语言混合实现',
+              'Rust 主要用于构建、工具链或辅助组件': 'Rust 辅助组件',
+              '暂不清楚，请维护者核验': '待核验'
+            };
+            const rustRole = rustRoleMap[fields['Rust 在项目中的作用']];
+            if (!rustRole) {
+              core.setFailed(`未识别的 Rust 作用选项：${fields['Rust 在项目中的作用']}。`);
+              return;
+            }
+
+            const data = JSON.parse(fs.readFileSync(path, 'utf8'));
+            if (!Array.isArray(data.projects)) {
+              core.setFailed('data/projects.json 中缺少 projects 数组。');
+              return;
+            }
+
+            const normalizeRepo = value => String(value || '')
+              .trim().replace(/\.git$/i, '').replace(/\/+$/, '').toLowerCase();
+            const duplicate = data.projects.find(project =>
+              normalizeRepo(project.repo) === normalizeRepo(repoUrl) ||
+              String(project.name || '').trim().toLowerCase() === name.trim().toLowerCase()
+            );
+            if (duplicate) {
+              core.setFailed(`疑似重复项目：${duplicate.name}（${duplicate.repo}）。请先人工核对，不会覆盖现有记录。`);
+              return;
+            }
+
+            const website = fields['官网 / 下载页 / 在线演示（选填）'];
+            const reason = fields['为什么推荐它？'];
+            const notes = [
+              `由社区推荐 Issue #${issueNumber} 提交。`,
+              `推荐理由：${reason}`,
+              website ? `官网 / 下载页：${website}` : '',
+              '自动收录初稿：平台、许可证、子分类及 Rust 实际占比尚待维护者复核。'
+            ].filter(Boolean).join(' ');
+
+            data.projects.push({
+              name: name.trim(),
+              repo: repoUrl,
+              category,
+              sub_category: '待分类',
+              platforms: ['待核验'],
+              description_zh: fields['一句话介绍'].trim(),
+              rust_role: rustRole,
+              license: '待核验',
+              status: '待复核',
+              notes
+            });
+
+            fs.writeFileSync(path, JSON.stringify(data, null, 2) + '\n');
+            core.setOutput('changed', 'true');
+            core.setOutput('issue_number', String(issueNumber));
+            core.setOutput('project_name', name.trim());
+            core.info(`已将 ${name} 加入待审核数据草稿；下一步创建 PR。`);
+
+      - name: Create pull request
+        id: cpr
+        if: steps.prepare.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "feat(data): add ${{ steps.prepare.outputs.project_name }}"
+          branch: "bot/add-project-issue-${{ steps.prepare.outputs.issue_number }}"
+          delete-branch: true
+          add-paths: data/projects.json
+          title: "feat(data): 收录项目 ${{ steps.prepare.outputs.project_name }}"
+          body: |
+            由社区推荐 Issue #${{ steps.prepare.outputs.issue_number }} 自动生成。
+
+            请维护者在合并前核实：
+            - [ ] 项目确实符合仓库的 Rust 收录标准
+            - [ ] Rust 在项目中的实际作用描述准确
+            - [ ] 平台支持已核实
+            - [ ] 许可证已核实
+            - [ ] 分类与子分类合理
+            - [ ] 中文简介准确、客观
+
+            自动流程不会直接写入 main；请审核本 PR 后再合并。
+
+      - name: Comment on the original Issue
+        if: steps.prepare.outputs.changed == 'true' && steps.cpr.outputs.pull-request-url != ''
+        uses: actions/github-script@v7
+        env:
+          ISSUE_NUMBER: ${{ steps.prepare.outputs.issue_number }}
+          PR_URL: ${{ steps.cpr.outputs.pull-request-url }}
+          PROJECT_NAME: ${{ steps.prepare.outputs.project_name }}
+        with:
+          script: |
+            const issue_number = Number(process.env.ISSUE_NUMBER);
+            const marker = '<!-- awesome-rust-apps-cn-auto-pr -->';
+            const body = `${marker}\n已根据审核结果生成项目收录 Pull Request：${process.env.PR_URL}\n\n项目：**${process.env.PROJECT_NAME}**\n\n请在 PR 中完成平台、许可证、子分类和 Rust 实际作用的复核；PR 合并后才会正式进入主列表。`;
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number
+            });
+            const existing = comments.find(comment => comment.body?.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number,
+                body
+              });
+            }
