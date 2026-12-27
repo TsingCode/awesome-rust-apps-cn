@@ -690,6 +690,20 @@
       "tags": [
         "独立开发者作品"
       ]
-    }
+    },
+    {
+    "name": "RATHOLE",
+    "repo": "https://github.com/rathole-org/rathole",
+    "category": "networking",
+    "sub_category": "内网穿透/反向代理",
+    "platforms": [
+      "待核验"
+    ],
+    "description_zh": "使用 Rust 编写的轻量级、高性能反向代理工具，可帮助 NAT 后的设备通过公网服务器暴露服务，支持 TCP、UDP、TLS 和 Noise 等传输方式。",
+    "rust_role": "Rust 主体",
+    "license": "Apache-2.0",
+    "status": "待复核",
+    "notes": "由社区推荐 Issue #1 提交。官方介绍其相比 frp 具有更高吞吐量、较低资源消耗等特点，但性能优势受测试环境影响，实际效果需结合网络条件评估。平台支持及正式发布版本待维护者复核。"
+  }
   ]
 }
